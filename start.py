@@ -1,36 +1,35 @@
 import openai
+from functools import reduce
 
 
 openai.api_key = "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"
-initialPrompt = """hace de cuenta que sos un analizador de sentimientos. yo te paso sentimientos y vos analizas
-                   el sentimiento de los mensaje y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
+initialPrompt = """Hace de cuenta que sos un analizador de sentimientos. Yo te paso sentimientos y vos analizas
+                   el sentimiento de los mensajes y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
                    SOLO RESPUESTAS NUMÉRICAS, -1 es negatividad máxima, 0 es neutral y 1 es positivo. (podes usar valores flotantes)."""
 messages = [
     {"role": "system", "content": initialPrompt}
 ]
 
 class AnalizadorDeSentimientos:
-    def analizar_sentimiento(self, polaridad):
-        if polaridad > -0.6 and polaridad <= -0.3:
-            return "\x1b[1;31m"+'negativo'+"\x1b[0;37m"
-        elif polaridad > -0.3 and polaridad < 0:
-            return "\x1b[1;31m"+'algo negativo'+"\x1b[0;37m"
-        elif polaridad == 0:
-            return "\x1b[1;33m"+'neutral'+"\x1b[0;37m"
-        elif polaridad > 0 and polaridad <= 0.3:
-            return "\x1b[1;33m"+'algo positivo'
-        elif polaridad > 0.3 and polaridad <= 0.6:
-            return "\x1b[1;32m"+'positivo'
-        elif polaridad > 0.6 and polaridad <= 0.9:
-            return "\x1b[1;32m"+'muy positivo'
-        elif polaridad > 0.9 and polaridad <= 1:
-            return "\x1b[1;32m"+'muy muy positivo'
-        else :
-            return "\x1b[1;31m"+'muy negativo'+"\x1b[0;37m"
+    def __init__(self):
+        #lista de sentimientos disponibles y sus límites (modificables)
+        self.feelings = [
+            ["\x1b[1;31m"+'muy negativo'+"\x1b[0;37m", -.6],
+            ["\x1b[1;31m"+'negativo'+"\x1b[0;37m", -.3],
+            ["\x1b[1;31m"+'algo negativo'+"\x1b[0;37m", 0],
+            ["\x1b[1;33m"+'neutral'+"\x1b[0;37m", .3],
+            ["\x1b[1;33m"+'algo positivo'+"\x1b[0;37m", .6],
+            ["\x1b[1;32m"+'positivo'+"\x1b[0;37m", .9],
+            ["\x1b[1;32m"+'muy positivo'+"\x1b[0;37m", 1],
+            ["\x1b1;32m"+'muy muy positivo'+"\x1b[0;37m", 1]
+        ]
+    def analizar_sentimiento(self, feel_num): 
+        #aplica un reducer a la lista de arriba que evalúa cada uno de los elementos de feelings con respecto a feel_num
+        result = reduce(lambda a, b: a if a[1] >= feel_num else b, self.feelings)[0]
+        return result
 
 
 analizador = AnalizadorDeSentimientos()
-
 
 while True:
     
@@ -43,7 +42,7 @@ while True:
         max_tokens=1200
     )
 
-    # Agregar respuesta del modelo a la conver 
+    #Agregar respuesta del modelo a la conver 
     messages.append({
         "role": "assistant",
         "content": completion.choices[0].message['content']
@@ -52,5 +51,3 @@ while True:
     sentimiento = analizador.analizar_sentimiento(float(completion.choices[0].message['content']))
 
     print(sentimiento)
-
-    
