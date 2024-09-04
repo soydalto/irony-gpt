@@ -2,12 +2,30 @@ import openai
 
 
 openai.api_key = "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"
-initialPrompt = """hace de cuenta que sos un analizador de sentimientos. yo te paso sentimientos y vos analizas
-                   el sentimiento de los mensaje y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
+initialPrompt = """Hace de cuenta que sos un analizador de sentimientos. Yo te paso sentimientos y vos analizas
+                   el sentimiento de los mensajes y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
                    SOLO RESPUESTAS NUMÉRICAS, -1 es negatividad máxima, 0 es neutral y 1 es positivo. (podes usar valores flotantes)."""
 messages = [
     {"role": "system", "content": initialPrompt}
 ]
+
+class Sentimental:
+    def __init__(self):
+        self.feelings = [
+            "\x1b[1;31m"+'muy negativo'+"\x1b[0;37m",
+            "\x1b[1;31m"+'negativo'+"\x1b[0;37m",
+            "\x1b[1;31m"+'algo negativo'+"\x1b[0;37m",
+            "\x1b[1;33m"+'neutral'+"\x1b[0;37m",
+            "\x1b[1;33m"+'algo positivo',
+            "\x1b[1;32m"+'positivo',
+            "\x1b[1;32m"+'muy muy positivo'
+        ]
+        self.ranges = [
+            -.6, -.3, 0, .3, .6, .9
+        ]
+    def analizar(self, feel_num):
+        pass
+
 
 class AnalizadorDeSentimientos:
     def analizar_sentimiento(self, polaridad):
