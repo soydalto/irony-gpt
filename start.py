@@ -1,56 +1,56 @@
-import openai
+from openai import OpenAI
 
 
-openai.api_key = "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"
-initialPrompt = """hace de cuenta que sos un analizador de sentimientos. yo te paso sentimientos y vos analizas
-                   el sentimiento de los mensaje y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
-                   SOLO RESPUESTAS NUMÉRICAS, -1 es negatividad máxima, 0 es neutral y 1 es positivo. (podes usar valores flotantes)."""
-messages = [
-    {"role": "system", "content": initialPrompt}
+client = OpenAI(api_key = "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")
+initialPrompt = """hace de cuenta que sos un analizador de sentimientos. yo te paso sentimientos y vos analizas el sentimiento de los mensaje y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
+SOLO RESPUESTAS NUMÉRICAS, -1 es negatividad máxima, 0 es neutral y 1 es positivo. (podes usar valores flotantes)."""
+mensajes = [{"role": "system", "content": initialPrompt}]
+
+class Sentimiento():
+    def __init__(self,nombre,color):
+        self.nombre = nombre
+        self.color = color
+    
+    def __str__(self):
+        return "\033[3{}mEste mensaje es: {}\033[0m".format(self.color, self.nombre)
+    
+class AnalizadorDeSentimientos():
+    def __init__(self, rangos):
+        self.rangos = rangos
+    
+    def analizar_sentimiento(self,polaridad):
+        for rango, sentimiento in self.rangos:
+            if rango[0] < polaridad <= rango[1]:
+                return sentimiento
+        return Sentimiento("muy negativo","1")
+
+rangos = [
+    ((-0.8,-0.4),Sentimiento("negativo","1")),
+    ((-0.4,-0.1),Sentimiento("un poco negativo","1")),
+    ((-0.1,0.1),Sentimiento("neutro","3")),
+    ((0.1,0.4),Sentimiento("un poco positivo","2")),
+    ((0.4,0.8),Sentimiento("positivo","2")),
+    ((0.8,1),Sentimiento("muy positivo","2"))
 ]
 
-class AnalizadorDeSentimientos:
-    def analizar_sentimiento(self, polaridad):
-        if polaridad > -0.6 and polaridad <= -0.3:
-            return "\x1b[1;31m"+'negativo'+"\x1b[0;37m"
-        elif polaridad > -0.3 and polaridad < 0:
-            return "\x1b[1;31m"+'algo negativo'+"\x1b[0;37m"
-        elif polaridad == 0:
-            return "\x1b[1;33m"+'neutral'+"\x1b[0;37m"
-        elif polaridad > 0 and polaridad <= 0.3:
-            return "\x1b[1;33m"+'algo positivo'
-        elif polaridad > 0.3 and polaridad <= 0.6:
-            return "\x1b[1;32m"+'positivo'
-        elif polaridad > 0.6 and polaridad <= 0.9:
-            return "\x1b[1;32m"+'muy positivo'
-        elif polaridad > 0.9 and polaridad <= 1:
-            return "\x1b[1;32m"+'muy muy positivo'
-        else :
-            return "\x1b[1;31m"+'muy negativo'+"\x1b[0;37m"
+analizador = AnalizadorDeSentimientos(rangos)
 
+user_prompt = input("\033[33m" + "\nDime algo: " + "\033[0m")
 
-analizador = AnalizadorDeSentimientos()
-
-
-while True:
+while user_prompt!="dejame":
+    mensajes.append({"role": "user", "content": user_prompt})
     
-    userPrompt = input("\x1b[1;33m"+"\nDecime algo: "+"\x1b[0;37m")
-    messages.append({"role": "user", "content": userPrompt})
-    
-    completion = openai.ChatCompletion.create(
-        model="gpt-3.5-turbo",
-        messages=messages,
-        max_tokens=1200
+    completion = client.chat.completions.create(
+        model = "gpt-4o-mini",
+        messages = mensajes,
+        max_tokens = 8
     )
-
-    # Agregar respuesta del modelo a la conver 
-    messages.append({
-        "role": "assistant",
-        "content": completion.choices[0].message['content']
-    })
     
-    sentimiento = analizador.analizar_sentimiento(float(completion.choices[0].message['content']))
-
+    respuesta = completion.choices[0].message.content
+    mensajes.append({"role": "assistant", "content": respuesta})
+    
+    sentimiento = analizador.analizar_sentimiento(float(respuesta))
     print(sentimiento)
+    user_prompt = input("\033[33m" + "\nDime algo: " + "\033[0m")
 
     
