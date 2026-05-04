@@ -3,7 +3,7 @@ import openai
 
 openai.api_key = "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"
 initialPrompt = """hace de cuenta que sos un analizador de sentimientos. yo te paso sentimientos y vos analizas
-                   el sentimiento de los mensaje y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
+                   el sentimiento de los mensajes y me das una respuesta con al menos 1 caracter y un máximo de 4 caracteres
                    SOLO RESPUESTAS NUMÉRICAS, -1 es negatividad máxima, 0 es neutral y 1 es positivo. (podes usar valores flotantes)."""
 messages = [
     {"role": "system", "content": initialPrompt}
@@ -31,26 +31,29 @@ class AnalizadorDeSentimientos:
 
 analizador = AnalizadorDeSentimientos()
 
+centinela = True
+while centinela:    
+    userPrompt = input("\x1b[1;33m"+"\nDecime algo (0 para finalizar): "+"\x1b[0;37m")
+    if userPrompt == "0":
+        centinela = False
+        print('Gracias por usar el programa!')
+    else:
+        messages.append({"role": "user", "content": userPrompt})
+        
+        completion = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=messages,
+            max_tokens=1200
+        )
 
-while True:
-    
-    userPrompt = input("\x1b[1;33m"+"\nDecime algo: "+"\x1b[0;37m")
-    messages.append({"role": "user", "content": userPrompt})
-    
-    completion = openai.ChatCompletion.create(
-        model="gpt-3.5-turbo",
-        messages=messages,
-        max_tokens=1200
-    )
+        # Agregar respuesta del modelo a la conver 
+        messages.append({
+            "role": "assistant",
+            "content": completion.choices[0].message['content']
+        })
+        
+        sentimiento = analizador.analizar_sentimiento(float(completion.choices[0].message['content']))
 
-    # Agregar respuesta del modelo a la conver 
-    messages.append({
-        "role": "assistant",
-        "content": completion.choices[0].message['content']
-    })
-    
-    sentimiento = analizador.analizar_sentimiento(float(completion.choices[0].message['content']))
-
-    print(sentimiento)
+        print(sentimiento)
 
     
