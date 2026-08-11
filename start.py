@@ -1,3 +1,4 @@
+#Hola dalto, la verdad no hice un carajo pero necesito pracicar, gracias por el curso de git.
 import openai
 
 
