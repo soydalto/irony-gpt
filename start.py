@@ -13,7 +13,7 @@ class AnalizadorDeSentimientos:
     def analizar_sentimiento(self, polaridad):
         if polaridad > -0.6 and polaridad <= -0.3:
             return "\x1b[1;31m"+'negativo'+"\x1b[0;37m"
-        elif polaridad > -0.3 and polaridad < 0:
+        elif polaridad > -0.3 and polaridad< 0:
             return "\x1b[1;31m"+'algo negativo'+"\x1b[0;37m"
         elif polaridad == 0:
             return "\x1b[1;33m"+'neutral'+"\x1b[0;37m"
